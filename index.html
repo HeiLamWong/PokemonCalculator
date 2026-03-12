@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokémon Card Investment Tool</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    min-height:100vh;
+    padding:20px;
+    color:#222;
+    background-image:
+        linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)),
+        url("dragonite.png");
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    transition:background-color 0.3s, color 0.3s;
+}
+
+.top-bar{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+}
+
+.theme-btn,
+.clear-btn,
+.save-btn{
+    border:none;
+    border-radius:999px;
+    padding:12px 18px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,0.2);
+    transition:transform 0.2s, opacity 0.2s;
+}
+
+.theme-btn{
+    background:#ffcb05;
+    color:#2a75bb;
+}
+
+.clear-btn{
+    background:#ef4444;
+    color:white;
+}
+
+.save-btn{
+    background:linear-gradient(90deg, #16a34a 0%, #15803d 100%);
+    color:white;
+    width:100%;
+    margin-top:10px;
+}
+
+.theme-btn:hover,
+.clear-btn:hover,
+.save-btn:hover,
+.delete-btn:hover{
+    transform:translateY(-2px);
+}
+
+.container{
+    max-width:1100px;
+    margin:0 auto;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    align-items:start;
+}
+
+.box{
+    background:rgba(255,255,255,0.93);
+    padding:24px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.25);
+    backdrop-filter:blur(4px);
+    text-align:left;
+}
+
+h1,h2{
+    margin-top:0;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:10px;
+    font-size:28px;
+    color:#2a75bb;
+}
+
+h2{
+    color:#2a75bb;
+    font-size:22px;
+    text-align:center;
+}
+
+.subtitle{
+    margin-top:0;
+    margin-bottom:20px;
+    color:#555;
+    font-size:14px;
+    text-align:center;
+}
+
+.input-group{
+    margin-bottom:12px;
+}
+
+label{
+    display:block;
+    font-weight:bold;
+    margin-bottom:6px;
+    font-size:14px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border-radius:12px;
+    border:1px solid #ccc;
+    font-size:16px;
+    outline:none;
+}
+
+input:focus{
+    border-color:#2a75bb;
+    box-shadow:0 0 0 3px rgba(42,117,187,0.15);
+}
+
+.pokeball-wrap{
+    display:flex;
+    justify-content:center;
+    margin-top:18px;
+    margin-bottom:10px;
+}
+
+.pokeball-btn{
+    width:95px;
+    height:95px;
+    border:none;
+    border-radius:50%;
+    cursor:pointer;
+    position:relative;
+    background:
+        linear-gradient(to bottom, #e53935 0 47%, #111 47% 53%, #ffffff 53% 100%);
+    box-shadow:
+        0 8px 18px rgba(0,0,0,0.25),
+        inset 0 3px 5px rgba(255,255,255,0.35),
+        inset 0 -5px 8px rgba(0,0,0,0.15);
+    transition:transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.pokeball-btn:hover{
+    transform:scale(1.06) rotate(6deg);
+}
+
+.pokeball-btn:active{
+    transform:scale(0.97);
+}
+
+.pokeball-center{
+    width:28px;
+    height:28px;
+    background:#fff;
+    border:5px solid #111;
+    border-radius:50%;
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%, -50%);
+    z-index:2;
+    box-shadow:inset 0 0 0 4px #ddd;
+}
+
+.pokeball-center::after{
+    content:"";
+    width:10px;
+    height:10px;
+    background:#f8f8f8;
+    border:2px solid #999;
+    border-radius:50%;
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%, -50%);
+}
+
+.pokeball-btn.shake{
+    animation:shakeBall 0.55s ease;
+}
+
+@keyframes shakeBall{
+    0%{ transform:rotate(0deg); }
+    20%{ transform:rotate(-12deg); }
+    40%{ transform:rotate(12deg); }
+    60%{ transform:rotate(-8deg); }
+    80%{ transform:rotate(8deg); }
+    100%{ transform:rotate(0deg); }
+}
+
+.pokeball-label{
+    text-align:center;
+    font-weight:bold;
+    color:white;
+    text-shadow:0 2px 6px rgba(0,0,0,0.35);
+    font-size:15px;
+    margin-bottom:4px;
+}
+
+.action-buttons{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+}
+
+#result{
+    margin-top:20px;
+    padding:18px;
+    border-radius:16px;
+    font-size:18px;
+    font-weight:bold;
+    line-height:1.7;
+    text-align:center;
+}
+
+.good{
+    background:rgba(46,204,113,0.12);
+    color:#15803d;
+    border:2px solid rgba(46,204,113,0.35);
+}
+
+.mid{
+    background:rgba(245,158,11,0.12);
+    color:#b45309;
+    border:2px solid rgba(245,158,11,0.35);
+}
+
+.bad{
+    background:rgba(239,68,68,0.12);
+    color:#b91c1c;
+    border:2px solid rgba(239,68,68,0.35);
+}
+
+.small{
+    font-size:14px;
+    font-weight:normal;
+}
+
+.footer-note{
+    margin-top:14px;
+    font-size:12px;
+    color:#666;
+    text-align:center;
+}
+
+.history-table-wrap{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+    font-size:14px;
+}
+
+th, td{
+    border:1px solid #ddd;
+    padding:10px 8px;
+    text-align:center;
+}
+
+th{
+    background:#f3f4f6;
+}
+
+.delete-btn{
+    border:none;
+    border-radius:8px;
+    padding:8px 10px;
+    background:#ef4444;
+    color:white;
+    cursor:pointer;
+    font-size:13px;
+}
+
+.empty-text{
+    text-align:center;
+    color:#666;
+    margin-top:16px;
+    font-size:14px;
+}
+
+/* Dark theme */
+body.dark{
+    color:#f5f5f5;
+    background-image:
+        linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+        url("dragonite.png");
+}
+
+body.dark .box{
+    background:rgba(20,20,20,0.88);
+    color:#f5f5f5;
+}
+
+body.dark h1,
+body.dark h2{
+    color:#ffcb05;
+}
+
+body.dark .subtitle,
+body.dark .footer-note,
+body.dark .empty-text{
+    color:#ddd;
+}
+
+body.dark label{
+    color:#f5f5f5;
+}
+
+body.dark input{
+    background:#2b2b2b;
+    color:#fff;
+    border:1px solid #555;
+}
+
+body.dark input:focus{
+    border-color:#ffcb05;
+    box-shadow:0 0 0 3px rgba(255,203,5,0.18);
+}
+
+body.dark .theme-btn{
+    background:#2a75bb;
+    color:#ffcb05;
+}
+
+body.dark th{
+    background:#2f2f2f;
+}
+
+body.dark td,
+body.dark th{
+    border-color:#555;
+}
+
+body.dark .pokeball-label{
+    color:#ffcb05;
+    text-shadow:0 2px 8px rgba(0,0,0,0.45);
+}
+
+@media (max-width:900px){
+    .grid{
+        grid-template-columns:1fr;
+    }
+}
+
+@media (max-width:600px){
+    body{
+        padding:14px;
+    }
+
+    .box{
+        padding:18px;
+        border-radius:16px;
+    }
+
+    h1{
+        font-size:24px;
+    }
+
+    .theme-btn,
+    .clear-btn,
+    .save-btn{
+        font-size:15px;
+    }
+
+    #result{
+        font-size:16px;
+    }
+
+    table{
+        font-size:12px;
+    }
+
+    .pokeball-btn{
+        width:82px;
+        height:82px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Dark Mode</button>
+    <button class="clear-btn" onclick="clearAllRecords()">🗑 Clear All Records</button>
+</div>
+
+<div class="container">
+    <div class="grid">
+
+        <div class="box">
+            <h1>Pokémon Card Investment Tool</h1>
+            <p class="subtitle">EV + PSA rules + ROI + risk rating + record saving</p>
+
+            <div class="input-group">
+                <label for="cardName">Card Name</label>
+                <input type="text" id="cardName" placeholder="e.g. Dragonite V Alt Art">
+            </div>
+
+            <div class="input-group">
+                <label for="raw">Raw Card Price</label>
+                <input type="number" id="raw" placeholder="e.g. 100">
+            </div>
+
+            <div class="input-group">
+                <label for="grading">Grading Fee</label>
+                <input type="number" id="grading" placeholder="e.g. 20">
+            </div>
+
+            <div class="input-group">
+                <label for="psa10">PSA10 Price</label>
+                <input type="number" id="psa10" placeholder="e.g. 300">
+            </div>
+
+            <div class="input-group">
+                <label for="psa9">PSA9 Price</label>
+                <input type="number" id="psa9" placeholder="e.g. 150">
+            </div>
+
+            <div class="input-group">
+                <label for="prob">PSA10 Probability (0 to 1)</label>
+                <input type="number" id="prob" step="0.01" min="0" max="1" placeholder="e.g. 0.4">
+            </div>
+
+            <div class="pokeball-label">Tap the Poké Ball to Calculate</div>
+            <div class="pokeball-wrap">
+                <button class="pokeball-btn" id="calcBall" onclick="animateAndCalculate()" aria-label="Calculate">
+                    <span class="pokeball-center"></span>
+                </button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="save-btn" onclick="saveRecord()">💾 Save Record</button>
+            </div>
+
+            <div id="result" class="small">Enter your numbers and tap the Poké Ball.</div>
+
+            <div class="footer-note">
+                Formula used: Expected PSA10 Sell Price = PSA10 × 0.9
+            </div>
+        </div>
+
+        <div class="box">
+            <h2>Saved Card Records</h2>
+            <div class="history-table-wrap">
+                <table id="recordTable">
+                    <thead>
+                        <tr>
+                            <th>Card</th>
+                            <th>Cost</th>
+                            <th>EV</th>
+                            <th>ROI</th>
+                            <th>Decision</th>
+                            <th>Delete</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordBody"></tbody>
+                </table>
+            </div>
+            <div id="emptyText" class="empty-text">No saved records yet.</div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+let latestCalculation = null;
+
+function toggleTheme(){
+    const body = document.body;
+    const btn = document.getElementById("themeBtn");
+
+    body.classList.toggle("dark");
+
+    if(body.classList.contains("dark")){
+        btn.innerHTML = "☀️ Light Mode";
+        localStorage.setItem("theme", "dark");
+    }else{
+        btn.innerHTML = "🌙 Dark Mode";
+        localStorage.setItem("theme", "light");
+    }
+}
+
+function loadTheme(){
+    const savedTheme = localStorage.getItem("theme");
+    const body = document.body;
+    const btn = document.getElementById("themeBtn");
+
+    if(savedTheme === "dark"){
+        body.classList.add("dark");
+        btn.innerHTML = "☀️ Light Mode";
+    }else{
+        body.classList.remove("dark");
+        btn.innerHTML = "🌙 Dark Mode";
+    }
+}
+
+function animateAndCalculate(){
+    const ball = document.getElementById("calcBall");
+    ball.classList.remove("shake");
+    void ball.offsetWidth;
+    ball.classList.add("shake");
+
+    setTimeout(() => {
+        calculate();
+    }, 280);
+}
+
+function calculate(){
+    const cardName = document.getElementById("cardName").value.trim() || "Unnamed Card";
+    const raw = Number(document.getElementById("raw").value);
+    const grading = Number(document.getElementById("grading").value);
+    const psa10 = Number(document.getElementById("psa10").value);
+    const psa9 = Number(document.getElementById("psa9").value);
+    const p = Number(document.getElementById("prob").value);
+    const resultBox = document.getElementById("result");
+
+    if(
+        raw <= 0 ||
+        grading < 0 ||
+        psa10 <= 0 ||
+        psa9 <= 0 ||
+        p < 0 ||
+        p > 1
+    ){
+        resultBox.className = "bad";
+        resultBox.innerHTML = "❌ Please enter valid numbers. Probability must be between 0 and 1.";
+        latestCalculation = null;
+        return;
+    }
+
+    const cost = raw + grading;
+    const sell10 = psa10 * 0.9;
+    const ev = (sell10 * p) + (psa9 * (1 - p));
+    const profit10 = sell10 - cost;
+    const profit9 = psa9 - cost;
+    const roi = (profit10 / cost) * 100;
+
+    const psa10Rule = psa10 >= 2 * cost;
+    const psa9Rule = psa9 > cost;
+    const evRule = ev > cost;
+
+    let score = 0;
+    if(psa10Rule) score++;
+    if(psa9Rule) score++;
+    if(evRule) score++;
+
+    let decision = "";
+    let riskRating = "";
+    let className = "";
+
+    if(score === 3){
+        decision = "✅ BUY";
+        riskRating = "⭐⭐⭐ Safe Flip";
+        className = "good";
+    }else if(score === 2){
+        decision = "⚠️ MAYBE";
+        riskRating = "⭐⭐ Potential";
+        className = "mid";
+    }else if(score === 1){
+        decision = "⚠️ RISKY";
+        riskRating = "⭐ Risky";
+        className = "mid";
+    }else{
+        decision = "❌ PASS";
+        riskRating = "Avoid";
+        className = "bad";
+    }
+
+    resultBox.className = className;
+    resultBox.innerHTML =
+        decision + "<br><br>" +
+        "Risk Rating: " + riskRating + "<br>" +
+        "Cost: $" + cost.toFixed(2) + "<br>" +
+        "Expected PSA10 Sell: $" + sell10.toFixed(2) + "<br>" +
+        "EV: $" + ev.toFixed(2) + "<br>" +
+        "PSA10 Profit: $" + profit10.toFixed(2) + "<br>" +
+        "PSA9 Profit: $" + profit9.toFixed(2) + "<br>" +
+        "ROI: " + roi.toFixed(2) + "%<br><br>" +
+        "<span class='small'>" +
+        "PSA10 Rule (≥ 2× Cost): " + (psa10Rule ? "Pass" : "Fail") + "<br>" +
+        "PSA9 Rule (> Cost): " + (psa9Rule ? "Pass" : "Fail") + "<br>" +
+        "EV Rule (> Cost): " + (evRule ? "Pass" : "Fail") +
+        "</span>";
+
+    latestCalculation = {
+        cardName: cardName,
+        cost: cost.toFixed(2),
+        ev: ev.toFixed(2),
+        roi: roi.toFixed(2) + "%",
+        decision: decision,
+        raw: raw,
+        grading: grading,
+        psa10: psa10,
+        psa9: psa9,
+        probability: p,
+        sell10: sell10.toFixed(2),
+        profit10: profit10.toFixed(2),
+        profit9: profit9.toFixed(2),
+        riskRating: riskRating
+    };
+}
+
+function getRecords(){
+    const records = localStorage.getItem("pokemonCardRecords");
+    return records ? JSON.parse(records) : [];
+}
+
+function setRecords(records){
+    localStorage.setItem("pokemonCardRecords", JSON.stringify(records));
+}
+
+function saveRecord(){
+    if(!latestCalculation){
+        alert("Please calculate first before saving.");
+        return;
+    }
+
+    const records = getRecords();
+    records.unshift(latestCalculation);
+    setRecords(records);
+    renderRecords();
+}
+
+function deleteRecord(index){
+    const records = getRecords();
+    records.splice(index, 1);
+    setRecords(records);
+    renderRecords();
+}
+
+function clearAllRecords(){
+    const records = getRecords();
+    if(records.length === 0){
+        return;
+    }
+
+    const confirmed = confirm("Are you sure you want to delete all saved records?");
+    if(confirmed){
+        localStorage.removeItem("pokemonCardRecords");
+        renderRecords();
+    }
+}
+
+function renderRecords(){
+    const records = getRecords();
+    const recordBody = document.getElementById("recordBody");
+    const emptyText = document.getElementById("emptyText");
+
+    recordBody.innerHTML = "";
+
+    if(records.length === 0){
+        emptyText.style.display = "block";
+        return;
+    }
+
+    emptyText.style.display = "none";
+
+    records.forEach((record, index) => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${record.cardName}</td>
+            <td>$${record.cost}</td>
+            <td>$${record.ev}</td>
+            <td>${record.roi}</td>
+            <td>${record.decision}</td>
+            <td><button class="delete-btn" onclick="deleteRecord(${index})">Delete</button></td>
+        `;
+
+        recordBody.appendChild(row);
+    });
+}
+
+loadTheme();
+renderRecords();
+</script>
+
+</body>
+</html>
